@@ -70,7 +70,7 @@ void PeaksInfo::AddPeak(const SinglePeakInfo &peak)
     peaks.push_back(peak);
 }
 
-uint32_t PeaksInfo::amp()
+uint64_t PeaksInfo::amp()
 {
     if (peaks.size() > 0)
         return peaks[0].amp;
@@ -364,6 +364,67 @@ PronyFitResult ChannelEntry::PerformPronyFit()
     return result;
 }
 
+// FitParameters ChannelEntry::CalculateDischargeFit()
+// {
+//     FitParameters result;
+//     result.Initialize();
+
+//     if (amp == 0 || fGATE_BEG < 0 || fGATE_END >= wf.size() || fGATE_BEG >= fGATE_END)
+//         return result;
+
+//     std::vector<float> positive_wf(wf.size());
+//     for (size_t i = 0; i < wf.size(); i++)
+//     {
+//         positive_wf[i] = zl - (float)wf[i];
+//     }
+
+//     // Create DischargeFitter
+//     // DischargeFitter dischargeFit(fGATE_BEG, fGATE_END);
+//     // dischargeFit.SetWaveform(positive_wf, 0.0f);
+//     // dischargeFit.SetFixedTauValues(6.4, 19.5);
+//     // // dischargeFit.SetTauBounds(5.0f, 10.0f, 15.0f, 20.0f);
+//     // int SignalBeg = dischargeFit.CalcSignalBeginStraight();
+//     // if (SignalBeg < 2)
+//     //     SignalBeg = 2;
+//     // dischargeFit.SetSignalBegin(GetLeftBoarder() - 1);
+//     // dischargeFit.Fit(15);
+
+//     // // Store results
+//     // result.fit_charge = dischargeFit.GetIntegral(fGATE_BEG, fGATE_END);
+
+//     SaturatedDischargeFitter dischargeFit(fGATE_BEG, fGATE_END);
+//     dischargeFit.SetWaveform(positive_wf, 0.0f);
+//     dischargeFit.SetTauBounds(14.0f, 20.0f, 60.0f, 85.0f); // Дефолт для крупных и зашкаленных
+
+//     int SignalBeg = dischargeFit.CalcSignalBeginStraight();
+//     if (SignalBeg < 2)
+//         SignalBeg = 2;
+//     dischargeFit.SetSignalBegin(GetLeftBoarder() - 1);
+
+//     if (dischargeFit.DetectSaturation(2.0f))
+//     {
+//         dischargeFit.Fit(15);
+//         result.fit_charge = dischargeFit.GetHybridIntegral(fGATE_BEG, fGATE_END);
+//     }
+//     else
+//     {
+//         if (amp < 6000)
+//             dischargeFit.SetFixedTauValues(6.4f, 19.5f); // Фиксированные tau для малых сигналов
+
+//         dischargeFit.SetStep(2);
+//         dischargeFit.Fit(15);
+//         result.fit_charge = dischargeFit.GetIntegral(fGATE_BEG, fGATE_END);
+//     }
+
+//     result.chi2 = dischargeFit.GetChiSquare();
+//     result.r2 = dischargeFit.GetRSquare();
+//     result.tau_c = dischargeFit.GetTauC();
+//     result.tau_e = dischargeFit.GetTauE();
+//     result.fit_amplitude = dischargeFit.GetAmplitude();
+
+//     return result;
+// }
+
 FitParameters ChannelEntry::CalculateDischargeFit()
 {
     FitParameters result;
@@ -378,19 +439,41 @@ FitParameters ChannelEntry::CalculateDischargeFit()
         positive_wf[i] = zl - (float)wf[i];
     }
 
-    // Create DischargeFitter
-    DischargeFitter dischargeFit(fGATE_BEG, fGATE_END);
+    SaturatedDischargeFitter dischargeFit(fGATE_BEG, fGATE_END);
     dischargeFit.SetWaveform(positive_wf, 0.0f);
-    dischargeFit.SetFixedTauValues(6.4, 19.5);
-    // dischargeFit.SetTauBounds(5.0f, 10.0f, 15.0f, 20.0f);
-    int SignalBeg = dischargeFit.CalcSignalBeginStraight();
-    if (SignalBeg < 2)
-        SignalBeg = 2;
-    dischargeFit.SetSignalBegin(GetLeftBoarder() - 1);
-    dischargeFit.Fit(15);
 
-    // Store results
-    result.fit_charge = dischargeFit.GetIntegral(fGATE_BEG, fGATE_END);
+    if (dischargeFit.DetectSaturation(2.0f))
+    {
+        // 1. Зашкал: фитируем как высокий сигнал в окне тау с шагом 1
+        dischargeFit.SetTauBounds(14.0f, 20.0f, 60.0f, 85.0f);
+        int SignalBeg = dischargeFit.CalcSignalBeginStraight();
+        if (SignalBeg < 2)
+            SignalBeg = 2;
+        dischargeFit.SetSignalBegin(GetLeftBoarder() - 1);
+        dischargeFit.Fit(15);
+
+        result.fit_charge = dischargeFit.GetHybridIntegral(fGATE_BEG, fGATE_END);
+    }
+    else if (amp < 6000)
+    {
+        // 2. Обычный малый сигнал (< 6000): фитируем с фиксированными тау и шагом 2
+        dischargeFit.SetFixedTauValues(6.4f, 19.5f);
+        dischargeFit.SetStep(2);
+        int SignalBeg = dischargeFit.CalcSignalBeginStraight();
+        if (SignalBeg < 2)
+            SignalBeg = 2;
+        dischargeFit.SetSignalBegin(GetLeftBoarder() - 1);
+        dischargeFit.Fit(15);
+
+        result.fit_charge = dischargeFit.GetIntegral(fGATE_BEG, fGATE_END);
+    }
+    else
+    {
+        // 3. Незашкаленный сигнал с амплитудой >= 6000: не фитируем
+        return result;
+    }
+
+    // Сохраняем параметры выполненного фита
     result.chi2 = dischargeFit.GetChiSquare();
     result.r2 = dischargeFit.GetRSquare();
     result.tau_c = dischargeFit.GetTauC();
@@ -611,9 +694,9 @@ float ChannelEntry::Get_time_gauss()
     return 16.0 * peak_search;
 }
 
-uint32_t ChannelEntry::Get_Amplitude()
+uint64_t ChannelEntry::Get_Amplitude()
 {
-    return (uint32_t)amp;
+    return (uint64_t)amp;
 }
 
 void ChannelEntry::InvertSignal()

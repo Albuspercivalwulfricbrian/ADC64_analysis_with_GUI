@@ -88,7 +88,12 @@ namespace AdcMapConfig
         f << j.dump(4);
         return true;
     }
-
+    inline std::string ensureConfigDir(const std::string &cfgRoot, const std::string &name)
+    {
+        std::string path = cfgRoot + "/" + name;
+        QDir().mkpath(QString::fromStdString(path));
+        return path;
+    }
 } // namespace AdcMapConfig
 
 #endif // ADCMAPCONFIG_H

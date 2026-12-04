@@ -8,6 +8,7 @@
 #include <complex>
 #include "PronyFitter.h"
 #include "DischargeFitter.h"
+#include "SaturatedDischargeFitter.h"
 
 const int MAX_N_SAMPLES = 2048;
 // constexpr size_t MAX_HARMONICS = 10; // Define maximum expected harmonics
@@ -36,7 +37,7 @@ struct short_energy_ChannelEntry
     float charge = 0;
     float time = 0;
     float ADCTimeStamp = 0;
-    uint32_t amp = 0;
+    uint64_t amp = 0;
     float zl = 0;
     float zl_rms = 0;
     IntegralInfo II;
@@ -49,7 +50,7 @@ struct SinglePeakInfo
 {
     float charge = 0;
     float time = 0;
-    uint32_t amp = 0;
+    uint64_t amp = 0;
     IntegralInfo II;
     FitParameters FP;
     void Initialize();
@@ -69,7 +70,7 @@ struct PeaksInfo
     int GetCurrentSize();
     void AddPeak(const SinglePeakInfo &peak);
     PeaksInfo() { Initialize(); }
-    uint32_t amp();
+    uint64_t amp();
     float time();
     float charge();
 };
@@ -108,13 +109,16 @@ private:
     int32_t fZlRight = 200;
     float zl = 0;
     IntegralInfo II;
-    int32_t amp = 0;
+    int64_t amp = 0;
+    float charge = 0.0;
     int32_t peak_position = 0;
     int32_t fGATE_BEG = 1000000;
     int32_t fGATE_END = -1000000;
     float cutoff_level = 0.05;
+    bool isSaturated = 0;
 
 public:
+    bool IsSaturated() { return isSaturated; }
     void GetWfSize();
     void Initialize();
     void SplineWf();
@@ -143,7 +147,7 @@ public:
     float Get_Charge();
     int32_t Get_time();
     float Get_time_gauss();
-    uint32_t Get_Amplitude();
+    uint64_t Get_Amplitude();
     IntegralInfo GetIntegralInfo();
     void InvertSignal();
 };

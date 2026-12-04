@@ -17,6 +17,7 @@
 #include "HistogramWindow.h"
 #include <QPointer>
 #include "EventFilterWidget.h"
+#include <QCloseEvent>
 
 QT_BEGIN_NAMESPACE
 namespace Ui
@@ -35,6 +36,7 @@ public:
     int64_t getMaxReadoutEvents() const { return maxReadoutEvents; }
     ~MainWindow();
     std::string WriteMode;
+    void setStartupConfigDir(const QString &dir) { m_startupConfigDir = dir; }
 
 private:
     Ui::MainWindow *ui;
@@ -73,6 +75,7 @@ private:
     int32_t size;
     QTimer *timer = new QTimer();
     QString fileName = "";
+    QString m_startupConfigDir;
 
     QAction *action_UseSpline;
     QAction *action_UseSmartScope;
@@ -97,8 +100,12 @@ private:
     void clearSmartScopeLines();                     // Clear smart scope lines
     bool currentEventPassesFilters();
     bool showEventLimitDialog();
-
+    void applyChannelSettingsToUI(int channel);
+    void saveStartupConfig();
     ctpl::thread_pool p;
+
+protected:
+    void closeEvent(QCloseEvent *event) override;
 
 private slots:
 
@@ -132,7 +139,7 @@ private slots:
     void on_action_Event_Filter_triggered();
     void onEventFilterChanged();
     void updateEventCountDisplay();
-
+    void on_action_Save_Config_As_triggered();
 signals:
     void progressUpdated(int value);
 };

@@ -555,10 +555,11 @@
      <addaction name="actionSavePng"/>
      <addaction name="actionSaveJpeg"/>
     </widget>
-    <addaction name="action_Open"/>
-    <addaction name="action_Scan_ADC_Devices"/>
-    <addaction name="action_Open_Config"/>
-    <addaction name="menu_Save_Graph"/>
+<addaction name="action_Open"/>
+<addaction name="action_Open_Config"/>
+<addaction name="action_Scan_ADC_Devices"/>
+<addaction name="action_Save_Config_As"/>
+<addaction name="menu_Save_Graph"/>
    </widget>
    <widget class="QMenu" name="menu_Analysis_Options">
     <property name="title">
@@ -569,6 +570,7 @@
     <addaction name="action_Signal_is_Negative"/>
     <addaction name="action_Use_Fourier_Filtering"/>
     <addaction name="action_Fit_Peaks"/>
+    <addaction name="action_Restore_Clipped_Events"/>
     <addaction name="action_Show_Histogram"/>
    </widget>
    <widget class="QMenu" name="menuGraphics">
@@ -688,6 +690,19 @@
     </font>
    </property>
   </action>
+<action name="action_Save_Config_As">
+ <property name="text">
+  <string>Save Config &amp;As...</string>
+ </property>
+ <property name="toolTip">
+  <string>Save current per-channel settings and ADC map to a named config folder</string>
+ </property>
+ <property name="font">
+  <font>
+   <pointsize>12</pointsize>
+  </font>
+ </property>
+</action>
   <action name="action_Show_Fourier_Transform">
    <property name="checkable">
     <bool>true</bool>
@@ -770,6 +785,18 @@
     <string>&amp;Fit Peaks</string>
    </property>
   </action>
+  <action name="action_Restore_Clipped_Events">
+    <property name="checkable">
+      <bool>true</bool>
+    </property>
+    <property name="checked">
+      <bool>true</bool>
+    </property>
+    <property name="text">
+      <string>&amp;Restore Clipped Events</string>
+    </property>
+  </action>
+
  </widget>
  <customwidgets>
   <customwidget>

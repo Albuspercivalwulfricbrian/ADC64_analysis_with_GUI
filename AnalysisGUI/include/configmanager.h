@@ -93,6 +93,70 @@ public:
             throw std::runtime_error("Ошибка при загрузке данных");
         }
     }
+    static bool loadMapSelective(const std::string &filename,
+                                 std::map<int, ConfigManager *> &channels)
+    {
+        std::ifstream file(filename);
+        if (!file.is_open())
+        {
+            std::cerr << "loadMapSelective: cannot open " << filename << "\n";
+            return false;
+        }
+        nlohmann::json j;
+        try
+        {
+            file >> j;
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << "loadMapSelective: parse error: " << e.what() << "\n";
+            return false;
+        }
+        if (!j.contains("channels") || !j["channels"].is_object())
+            return false;
+
+        static const char *required[] = {
+            "name", "left_boundary", "right_boundary",
+            "Use_Spline", "Use_Smart_Area", "Signal_is_Negative",
+            "Use_Fourier_Filtering", "Use_Fit_Peaks"};
+
+        for (const auto &item : j["channels"].items())
+        {
+            int id = std::stoi(item.key());
+            auto it = channels.find(id);
+            if (it == channels.end() || !it->second)
+                continue;
+
+            const auto &v = item.value();
+            for (const char *k : required)
+                if (!v.contains(k))
+                {
+                    std::cerr << "loadMapSelective: channel " << id
+                              << " missing '" << k << "' — aborting\n";
+                    return false;
+                }
+
+            auto *c = it->second;
+            try
+            {
+                c->name = v["name"].get<std::string>();
+                c->leftBoundary = v["left_boundary"].get<double>();
+                c->rightBoundary = v["right_boundary"].get<double>();
+                c->UseSpline = v["Use_Spline"].get<bool>();
+                c->UseSmartScope = v["Use_Smart_Area"].get<bool>();
+                c->SignalNegative = v["Signal_is_Negative"].get<bool>();
+                c->UseFourierFiltering = v["Use_Fourier_Filtering"].get<bool>();
+                c->UseFitPeaks = v["Use_Fit_Peaks"].get<bool>();
+            }
+            catch (const std::exception &e)
+            {
+                std::cerr << "loadMapSelective: channel " << id
+                          << " bad value: " << e.what() << " — aborting\n";
+                return false;
+            }
+        }
+        return true;
+    }
 
 public:
     int id; // Идентификатор канала

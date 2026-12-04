@@ -210,6 +210,8 @@ uint32_t DataFileReader::ConsequentialEventsReading(Progress *progress)
               // ADD THIS: Calculate discharge fit parameters
               if (config_manager[ch] && config_manager[ch]->UseFitPeaks == 1)
                 chInfo[ch]->FP = event_waveform.CalculateDischargeFit();
+              chInfo[ch]->amp = event_waveform.Get_Amplitude();
+
               // chInfo[ch]->FP = event_waveform.CalculatePronyFitWithOverrideHarmonics();
             }
 
@@ -239,6 +241,11 @@ uint32_t DataFileReader::ConsequentialEventsReading(Progress *progress)
                 // ADD THIS: Calculate discharge fit parameters for each peak
                 if (config_manager[ch] && config_manager[ch]->UseFitPeaks == 1)
                   peakInfo.FP = event_waveform.CalculateDischargeFit();
+                if (event_waveform.IsSaturated() == true)
+                {
+                  peakInfo.amp = peakInfo.FP.fit_amplitude;
+                  peakInfo.charge = peakInfo.FP.fit_charge;
+                }
                 // peakInfo.FP = event_waveform.CalculatePronyFitWithOverrideHarmonics();
                 if (peakInfo.amp < 500 && count > 0)
                   break;

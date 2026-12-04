@@ -8,6 +8,7 @@
 #include "thread"
 #include "FourierFilter.h"
 #include "DischargeFitter.h"
+#include "SaturatedDischargeFitter.h"
 #include <QScrollArea>
 #include "HistogramWindow.h"
 #include "EventFilterWidget.h"
@@ -20,11 +21,28 @@
 #include <QMessageBox>
 #include <QCoreApplication>
 #include <QDir>
+#include "ConfigSelectorDialog.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent), ui(new Ui::MainWindow), p(8)
 {
     ui->setupUi(this);
+    // connect(ui->menu_Analysis_Options, &QMenu::triggered, this, [this](QAction *a)
+    //         {
+    // if (a && a->isCheckable())
+    //     QTimer::singleShot(0, this, [this]() {
+    //         ui->menu_Analysis_Options->popup(
+    //             ui->menu_Analysis_Options->mapToGlobal(QPoint(0, 0)));
+    //     }); });
+
+    // connect(ui->menuGraphics, &QMenu::triggered, this, [this](QAction *a)
+    //         {
+    // if (a && a->isCheckable())
+    //     QTimer::singleShot(0, this, [this]() {
+    //         ui->menuGraphics->popup(
+    //             ui->menuGraphics->mapToGlobal(QPoint(0, 0)));
+    //     }); });
+
     ui->LeftBoundaryLabel->setStyleSheet("QLabel { color : green; }");
     ui->RightBoundaryLabel->setStyleSheet("QLabel { color : red; }");
 
@@ -187,6 +205,18 @@ MainWindow::MainWindow(QWidget *parent)
 
     m_histogramWindow = nullptr;
     m_eventFilterWidget = nullptr; // Initialize event filter widget pointer
+
+    if (!m_startupConfigDir.isEmpty())
+    {
+        std::string cfgFile = (m_startupConfigDir + "/config.json").toStdString();
+        if (QFileInfo::exists(QString::fromStdString(cfgFile)))
+        {
+            if (!ConfigManager::loadMapSelective(cfgFile, channels))
+                QMessageBox::warning(this, "Startup Config",
+                                     "Failed to load config.json — using defaults.");
+            applyChannelSettingsToUI(currChannel);
+        }
+    }
 }
 
 void MainWindow::setupGraph()
@@ -403,17 +433,60 @@ void MainWindow::UpdateGraph()
                     }
 
                     // DischargeFitter disFitter(poleWaveform.GetLeftBoarder(), poleWaveform.GetRightBoarder());
-                    // disFitter.SetTauBounds(6.0f, 8.0f, 12.0f, 22.0f);
+                    // disFitter.SetTauBounds(6.0f, 25.0f, 12.0f, 90.0f);
                     // disFitter.SetWaveform(positive_wf, 0.0f);
                     // disFitter.SetSignalBegin(poleWaveform.GetLeftBoarder() - 1);
                     // disFitter.Fit(15);
 
-                    DischargeFitter disFitter(poleWaveform.GetLeftBoarder(), poleWaveform.GetRightBoarder());
-                    // disFitter.SetDebugMode(1);
-                    disFitter.SetFixedTauValues(6.4, 19.5);
+                    // // DischargeFitter disFitter(poleWaveform.GetLeftBoarder(), poleWaveform.GetRightBoarder());
+                    // // // disFitter.SetDebugMode(1);
+                    // // disFitter.SetFixedTauValues(6.4, 19.5);
+                    // // disFitter.SetWaveform(positive_wf, 0.0f);
+                    // // disFitter.SetSignalBegin(poleWaveform.GetLeftBoarder() - 1);
+                    // // disFitter.Fit(15);
+
+                    // lastCalculatedRSquare = disFitter.GetRSquare();
+
+                    // QVector<double> y_fit(size);
+                    // for (int i = 0; i < size; ++i)
+                    // {
+                    //     float fit_value = disFitter.GetFitValue(i);
+                    //     y_fit[i] = zl - fit_value; // Convert back to original scale
+                    // }
+
+                    // customPlot->graph(1)->setData(x, y_fit);
+                    // customPlot->graph(1)->setPen(QPen(Qt::magenta, 2, Qt::SolidLine));
+
+                    // cout << "Discharge Fit: A=" << disFitter.GetAmplitude()
+                    //      << ", τ_c=" << disFitter.GetTauC()
+                    //      << ", τ_e=" << disFitter.GetTauE()
+                    //      << ", χ²=" << disFitter.GetChiSquare()
+                    //      << ", R²=" << 1. - disFitter.GetRSquare() << endl;
+
+                    int gate_beg = poleWaveform.GetLeftBoarder();
+                    int gate_end = poleWaveform.GetRightBoarder();
+
+                    SaturatedDischargeFitter disFitter(gate_beg, gate_end);
+                    disFitter.SetTauBounds(14.0f, 20.0f, 60.0f, 85.0f); // Дефолт для крупных и зашкаленных
                     disFitter.SetWaveform(positive_wf, 0.0f);
-                    disFitter.SetSignalBegin(poleWaveform.GetLeftBoarder() - 1);
-                    disFitter.Fit(15);
+                    disFitter.SetSignalBegin(gate_beg - 1);
+
+                    float integral = 0.0f;
+
+                    if (disFitter.DetectSaturation(2.0f))
+                    {
+                        disFitter.Fit(15);
+                        integral = disFitter.GetHybridIntegral(gate_beg, gate_end);
+                    }
+                    else
+                    {
+                        if (poleWaveform.Get_Amplitude() < 3000)
+                            disFitter.SetFixedTauValues(6.4f, 19.5f); // Фиксированные tau для малых сигналов
+
+                        disFitter.SetStep(2);
+                        disFitter.Fit(15);
+                        integral = disFitter.GetIntegral(gate_beg, gate_end);
+                    }
 
                     lastCalculatedRSquare = disFitter.GetRSquare();
 
@@ -421,17 +494,19 @@ void MainWindow::UpdateGraph()
                     for (int i = 0; i < size; ++i)
                     {
                         float fit_value = disFitter.GetFitValue(i);
-                        y_fit[i] = zl - fit_value; // Convert back to original scale
+                        y_fit[i] = zl - fit_value; // Возвращаем в исходную шкалу АЦП
                     }
 
                     customPlot->graph(1)->setData(x, y_fit);
-                    customPlot->graph(1)->setPen(QPen(Qt::magenta, 2, Qt::SolidLine));
+                    customPlot->graph(1)->setPen(QPen(disFitter.IsSaturated() ? Qt::darkMagenta : Qt::magenta, 2, Qt::SolidLine));
 
-                    cout << "Discharge Fit: A=" << disFitter.GetAmplitude()
+                    cout << (disFitter.IsSaturated() ? "[SATURATED] " : "")
+                         << "Discharge Fit: A=" << disFitter.GetAmplitude()
+                         << ", Integral=" << integral
                          << ", τ_c=" << disFitter.GetTauC()
                          << ", τ_e=" << disFitter.GetTauE()
                          << ", χ²=" << disFitter.GetChiSquare()
-                         << ", R²=" << 1. - disFitter.GetRSquare() << endl;
+                         << ", 1-R²=" << 1. - disFitter.GetRSquare() << endl;
                 }
 
                 else
@@ -702,11 +777,11 @@ void MainWindow::on_channelSpinBox_valueChanged(int)
         xRightBoundary = channels[currChannel]->rightBoundary;
         RightBoundaryEdit->setText(QString("%1").arg(xRightBoundary));
     }
-    action_UseSmartScope->setChecked(channels[currChannel]->UseSmartScope);
-    action_UseSpline->setChecked(channels[currChannel]->UseSpline);
-    action_Signal_is_Negative->setChecked(channels[currChannel]->SignalNegative);
-    action_Fit_Peaks->setChecked(channels[currChannel]->UseFitPeaks); // Add this line
-
+    // action_UseSmartScope->setChecked(channels[currChannel]->UseSmartScope);
+    // action_UseSpline->setChecked(channels[currChannel]->UseSpline);
+    // action_Signal_is_Negative->setChecked(channels[currChannel]->SignalNegative);
+    // action_Fit_Peaks->setChecked(channels[currChannel]->UseFitPeaks);
+    applyChannelSettingsToUI(currChannel);
     // Clear smart scope lines when channel changes
     clearSmartScopeLines();
 
@@ -890,7 +965,7 @@ void MainWindow::on_SetChannelBoundaries_clicked()
     channels[currChannel]->UseSpline = action_UseSpline->isChecked();
     channels[currChannel]->UseSmartScope = action_UseSmartScope->isChecked();
     channels[currChannel]->SignalNegative = action_Signal_is_Negative->isChecked();
-    channels[currChannel]->UseFourierFiltering = action_Signal_is_Negative->isChecked();
+    channels[currChannel]->UseFourierFiltering = action_Use_Fourier_Filtering->isChecked();
     channels[currChannel]->FrequencyCutoff = passfilter;
     channels[currChannel]->UseFitPeaks = action_Fit_Peaks->isChecked(); // Add this line
 }
@@ -1085,15 +1160,31 @@ void MainWindow::on_action_Scan_ADC_Devices_triggered()
 
     DFR.setAdcMapFromIds(scanned);
 
-    std::string exeDir = QCoreApplication::applicationDirPath().toStdString();
-    std::string cfgDir = AdcMapConfig::findConfigsDir(exeDir);
-    if (cfgDir.empty())
+    // std::string exeDir = QCoreApplication::applicationDirPath().toStdString();
+    // std::string cfgDir = AdcMapConfig::findConfigsDir(exeDir);
+    // if (cfgDir.empty())
+    // {
+    //     QString newDir = QDir(QString::fromStdString(exeDir)).absoluteFilePath("../configs");
+    //     QDir().mkpath(newDir);
+    //     cfgDir = newDir.toStdString();
+    // }
+    // std::string path = cfgDir + "/adcmap.json";
+
+    std::string path;
+    if (!m_startupConfigDir.isEmpty())
+        path = (m_startupConfigDir + "/adcmap.json").toStdString();
+    else
     {
-        QString newDir = QDir(QString::fromStdString(exeDir)).absoluteFilePath("../configs");
-        QDir().mkpath(newDir);
-        cfgDir = newDir.toStdString();
+        std::string exeDir = QCoreApplication::applicationDirPath().toStdString();
+        std::string cfgDir = AdcMapConfig::findConfigsDir(exeDir);
+        if (cfgDir.empty())
+        {
+            QString newDir = QDir(QString::fromStdString(exeDir)).absoluteFilePath("../configs");
+            QDir().mkpath(newDir);
+            cfgDir = newDir.toStdString();
+        }
+        path = cfgDir + "/adcmap.json";
     }
-    std::string path = cfgDir + "/adcmap.json";
 
     if (AdcMapConfig::save(path, DataFormat::adcmap))
         QMessageBox::information(this, "Scan ADC Devices",
@@ -1116,6 +1207,12 @@ void MainWindow::on_action_Open_Config_triggered()
         std::cout << configName.toStdString() << endl;
         // channels.clear();
         channels = ConfigManager::loadFromJson(configName.toStdString());
+        applyChannelSettingsToUI(currChannel);
+
+        if (m_histogramWindow && !m_histogramWindow.isNull() && m_histogramWindow->isVisible())
+        {
+            m_histogramWindow->onChannelChanged(currChannel);
+        }
     }
     // }
     else
@@ -1400,6 +1497,46 @@ void MainWindow::on_action_Event_Filter_triggered()
     m_eventFilterWidget->setFocus();
 }
 
+void MainWindow::on_action_Save_Config_As_triggered()
+{
+    std::string exeDir = QCoreApplication::applicationDirPath().toStdString();
+    std::string cfgRoot = AdcMapConfig::findConfigsDir(exeDir);
+    if (cfgRoot.empty())
+    {
+        QString newDir = QDir(QString::fromStdString(exeDir)).absoluteFilePath("../configs");
+        QDir().mkpath(newDir);
+        cfgRoot = newDir.toStdString();
+    }
+
+    ConfigSelectorDialog dlg(QString::fromStdString(cfgRoot), this);
+    if (dlg.exec() != QDialog::Accepted)
+        return;
+    QString name = dlg.selected();
+    if (name.isEmpty())
+    {
+        QMessageBox::warning(this, "Save Config As", "No name provided.");
+        return;
+    }
+
+    QString cfgDir = QString::fromStdString(
+        AdcMapConfig::ensureConfigDir(cfgRoot, name.toStdString()));
+
+    channels[currChannel]->leftBoundary = xLeftBoundary;
+    channels[currChannel]->rightBoundary = xRightBoundary;
+    channels[currChannel]->UseSpline = action_UseSpline->isChecked();
+    channels[currChannel]->UseSmartScope = action_UseSmartScope->isChecked();
+    channels[currChannel]->SignalNegative = action_Signal_is_Negative->isChecked();
+    channels[currChannel]->UseFourierFiltering = action_Use_Fourier_Filtering->isChecked();
+    channels[currChannel]->UseFitPeaks = action_Fit_Peaks->isChecked();
+    channels[currChannel]->FrequencyCutoff = passfilter;
+
+    ConfigManager::saveToJson((cfgDir + "/config.json").toStdString(), channels);
+    AdcMapConfig::save((cfgDir + "/adcmap.json").toStdString(), DataFormat::adcmap);
+
+    QMessageBox::information(this, "Save Config As",
+                             QString("Saved to:\n%1").arg(cfgDir));
+}
+
 void MainWindow::onEventFilterChanged()
 {
     // Optional: Update UI or perform any action when filters change
@@ -1583,4 +1720,48 @@ void MainWindow::updateEventCountDisplay()
             eventSpinBox->setMaximum(indexedEvents - 1);
         }
     }
+}
+
+void MainWindow::applyChannelSettingsToUI(int channel)
+{
+    if (!channels[channel])
+        return;
+
+    action_UseSpline->setChecked(channels[channel]->UseSpline);
+    action_UseSmartScope->setChecked(channels[channel]->UseSmartScope);
+    action_Signal_is_Negative->setChecked(channels[channel]->SignalNegative);
+    action_Use_Fourier_Filtering->setChecked(channels[channel]->UseFourierFiltering);
+    action_Fit_Peaks->setChecked(channels[channel]->UseFitPeaks);
+
+    xLeftBoundary = channels[channel]->leftBoundary;
+    xRightBoundary = channels[channel]->rightBoundary;
+    LeftBoundaryEdit->setText(QString("%1").arg(xLeftBoundary));
+    RightBoundaryEdit->setText(QString("%1").arg(xRightBoundary));
+
+    // if (DFR.FileIsSet == 1 && currEvent >= 0 && currEvent < DFR.GetTotalEvents())
+    //     UpdateGraph();
+}
+
+void MainWindow::saveStartupConfig()
+{
+    if (m_startupConfigDir.isEmpty())
+        return;
+
+    channels[currChannel]->leftBoundary = xLeftBoundary;
+    channels[currChannel]->rightBoundary = xRightBoundary;
+    channels[currChannel]->UseSpline = action_UseSpline->isChecked();
+    channels[currChannel]->UseSmartScope = action_UseSmartScope->isChecked();
+    channels[currChannel]->SignalNegative = action_Signal_is_Negative->isChecked();
+    channels[currChannel]->UseFourierFiltering = action_Use_Fourier_Filtering->isChecked();
+    channels[currChannel]->UseFitPeaks = action_Fit_Peaks->isChecked();
+    channels[currChannel]->FrequencyCutoff = passfilter;
+
+    ConfigManager::saveToJson((m_startupConfigDir + "/config.json").toStdString(), channels);
+    AdcMapConfig::save((m_startupConfigDir + "/adcmap.json").toStdString(), DataFormat::adcmap);
+}
+
+void MainWindow::closeEvent(QCloseEvent *event)
+{
+    saveStartupConfig();
+    QMainWindow::closeEvent(event);
 }

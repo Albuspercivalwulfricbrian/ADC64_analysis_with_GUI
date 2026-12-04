@@ -5,15 +5,16 @@
 #include <limits>
 
 DischargeFitter::DischargeFitter(int gate_beg, int gate_end)
-    : fGateBeg(gate_beg), fGateEnd(gate_end), fSignalBegin(0),
+    : fGateBeg(gate_beg), fGateEnd(gate_end), fSignalBegin(0), fStep(2),
       fTauCMin(0.5f), fTauCMax(50.0f),
       fTauEMin(5.0f), fTauEMax(500.0f),
       fAmplitude(0.0f), fTauC(5.0f), fTauE(50.0f),
       fChi2(999.0f), fR2(0.0f),
-      fZeroLevel(0.0f), fCacheIndex(0),
       best_one_minus_r2(999.0f),
+      fZeroLevel(0.0f),
       fFixedTauMode(false),
-      fDebugMode(false)
+      fDebugMode(false),
+      fCacheIndex(0)
 {
     for (int i = 0; i < CACHE_SIZE; i++)
     {
@@ -108,41 +109,44 @@ void DischargeFitter::CalculateInitialGuesses()
     if (fWfm.empty() || fSignalBegin >= fGateEnd)
         return;
 
-    // Skip if in fixed tau mode
-
     float data_peak = 0.0f;
     int peak_idx = fSignalBegin;
     for (int i = fSignalBegin; i <= fGateEnd && i < (int)fWfm.size(); i++)
+    {
         if (fWfm[i] > data_peak)
         {
             data_peak = fWfm[i];
             peak_idx = i;
         }
+    }
 
     fAmplitude = data_peak;
 
     if (fFixedTauMode)
         return;
-    // τ_e guess
+
+    // tau_e guess
     float decay_target = data_peak * 0.368f;
     fTauE = fTauEMax;
     for (int i = peak_idx + 1; i <= fGateEnd && i < (int)fWfm.size(); i++)
+    {
         if (fWfm[i] <= decay_target)
         {
             float t_1e = (float)(i - 1 - peak_idx) + (decay_target - fWfm[i - 1]) / (fWfm[i] - fWfm[i - 1]);
             fTauE = t_1e * 0.7f;
             break;
         }
+    }
     fTauE = std::clamp(fTauE, fTauEMin, fTauEMax);
 
-    // τ_c guess
+    // tau_c guess
     float t20 = -1.0f, t80 = -1.0f;
     for (int i = fSignalBegin; i < peak_idx; i++)
     {
         if (fWfm[i] >= 0.2f * data_peak && t20 < 0)
-            t20 = i - fSignalBegin;
+            t20 = (float)(i - fSignalBegin);
         if (fWfm[i] >= 0.8f * data_peak && t80 < 0)
-            t80 = i - fSignalBegin;
+            t80 = (float)(i - fSignalBegin);
     }
     if (t20 > 0 && t80 > t20)
     {
@@ -172,9 +176,7 @@ float DischargeFitter::DischargeValueDerivativeTauC(float t, float A, float tau_
     float eps = 0.001f * tau_c;
     float f_plus = DischargeValue(t, A, tau_c + eps, tau_e);
     float f_minus = DischargeValue(t, A, tau_c - eps, tau_e);
-    float deriv = (f_plus - f_minus) / (2.0f * eps);
-
-    return deriv;
+    return (f_plus - f_minus) / (2.0f * eps);
 }
 
 float DischargeFitter::DischargeValueDerivativeTauE(float t, float A, float tau_c, float tau_e)
@@ -185,9 +187,7 @@ float DischargeFitter::DischargeValueDerivativeTauE(float t, float A, float tau_
     float eps = 0.001f * tau_e;
     float f_plus = DischargeValue(t, A, tau_c, tau_e + eps);
     float f_minus = DischargeValue(t, A, tau_c, tau_e - eps);
-    float deriv = (f_plus - f_minus) / (2.0f * eps);
-
-    return deriv;
+    return (f_plus - f_minus) / (2.0f * eps);
 }
 
 void DischargeFitter::Fit(int max_iterations)
@@ -202,8 +202,8 @@ void DischargeFitter::Fit(int max_iterations)
     float tau_e = fTauE;
 
     if (fDebugMode)
-        printf("Initial guesses: A=%.2f, tc=%.2f, te=%.2f, fixed=%d\n",
-               A, tau_c, tau_e, fFixedTauMode);
+        printf("Initial guesses: A=%.2f, tc=%.2f, te=%.2f, fixed=%d, step=%d\n",
+               A, tau_c, tau_e, fFixedTauMode, fStep);
 
     float best_chi2 = std::numeric_limits<float>::max();
     float best_A = A;
@@ -211,8 +211,9 @@ void DischargeFitter::Fit(int max_iterations)
     float best_tau_e = tau_e;
     best_one_minus_r2 = 999.0f;
 
+    int end_idx = std::min(fGateEnd, (int)fWfm.size() - 1);
     int n_points = 0;
-    for (int i = fSignalBegin; i <= fGateEnd; i += 2)
+    for (int i = fSignalBegin; i <= end_idx; i += fStep)
         n_points++;
 
     if (n_points < 4)
@@ -222,12 +223,7 @@ void DischargeFitter::Fit(int max_iterations)
         return;
     }
 
-    float norm = (float)n_points;
     float dof = std::max(1.0f, (float)n_points - (fFixedTauMode ? 1.0f : 3.0f));
-
-    if (fDebugMode)
-        printf("Fit start: n_points=%d, A=%.2f, tc=%.2f, te=%.2f\n",
-               n_points, A, tau_c, tau_e);
 
     for (int iter = 0; iter < max_iterations; iter++)
     {
@@ -235,6 +231,7 @@ void DischargeFitter::Fit(int max_iterations)
         float grad_A = 0.0f;
         float grad_tau_c = 0.0f;
         float grad_tau_e = 0.0f;
+        float sum_weights = 0.0f;
 
         float current_peak = FindPeakValue(tau_c, tau_e);
         if (current_peak <= 0)
@@ -244,46 +241,67 @@ void DischargeFitter::Fit(int max_iterations)
             break;
         }
 
-        for (int i = fSignalBegin; i <= fGateEnd; i += 2)
+        for (int i = fSignalBegin; i <= end_idx; i += fStep)
         {
-            float t = i - fSignalBegin;
+            float t = (float)(i - fSignalBegin);
             float y = fWfm[i];
 
             float raw_val = DischargeValueRaw(t, 1.0f, tau_c, tau_e);
             float model = A * (raw_val / current_peak);
-            float error = model - y;
-            chi2 += error * error;
+
+            float w = GetPointWeight(i, y, model);
+            if (w <= 0.0f)
+                continue;
+
+            float error = GetFitError(i, y, model);
+            chi2 += w * error * error;
+            sum_weights += w;
 
             float dA = raw_val / current_peak;
-            grad_A += 2.0f * error * dA;
+            grad_A += 2.0f * w * error * dA;
 
             if (!fFixedTauMode)
             {
-                grad_tau_c += 2.0f * error * DischargeValueDerivativeTauC(t, A, tau_c, tau_e);
-                grad_tau_e += 2.0f * error * DischargeValueDerivativeTauE(t, A, tau_c, tau_e);
+                grad_tau_c += 2.0f * w * error * DischargeValueDerivativeTauC(t, A, tau_c, tau_e);
+                grad_tau_e += 2.0f * w * error * DischargeValueDerivativeTauE(t, A, tau_c, tau_e);
             }
         }
 
-        chi2 /= norm;
-        grad_A /= norm;
+        if (sum_weights <= 1e-6f)
+            break;
+
+        float ss_res = chi2;
+        chi2 /= sum_weights;
+        grad_A /= sum_weights;
 
         if (!fFixedTauMode)
         {
-            grad_tau_c /= norm;
-            grad_tau_e /= norm;
+            grad_tau_c /= sum_weights;
+            grad_tau_e /= sum_weights;
         }
 
-        // Calculate R² and 1-R²
-        float ss_res = chi2 * norm;
-        float ss_tot = 0;
-        float mean_y = 0;
+        // Calculate weighted R2 and 1-R2
+        float ss_tot = 0.0f;
+        float mean_y = 0.0f;
 
-        for (int i = fSignalBegin; i <= fGateEnd; i += 2)
-            mean_y += fWfm[i];
-        mean_y /= n_points;
+        for (int i = fSignalBegin; i <= end_idx; i += fStep)
+        {
+            float t = (float)(i - fSignalBegin);
+            float model = A * (DischargeValueRaw(t, 1.0f, tau_c, tau_e) / current_peak);
+            float w = GetPointWeight(i, fWfm[i], model);
+            if (w > 0.0f)
+                mean_y += w * fWfm[i];
+        }
+        mean_y /= sum_weights;
 
-        for (int i = fSignalBegin; i <= fGateEnd; i += 2)
-            ss_tot += (fWfm[i] - mean_y) * (fWfm[i] - mean_y);
+        for (int i = fSignalBegin; i <= end_idx; i += fStep)
+        {
+            float t = (float)(i - fSignalBegin);
+            float model = A * (DischargeValueRaw(t, 1.0f, tau_c, tau_e) / current_peak);
+            float w = GetPointWeight(i, fWfm[i], model);
+            if (w > 0.0f)
+                ss_tot += w * (fWfm[i] - mean_y) * (fWfm[i] - mean_y);
+        }
 
         float r2 = (ss_tot > 1e-10f) ? 1.0f - ss_res / ss_tot : 0.0f;
         float one_minus_r2 = 1.0f - r2;
@@ -291,10 +309,6 @@ void DischargeFitter::Fit(int max_iterations)
         if (fDebugMode)
             printf("Iter %d: A=%.2f, tc=%.2f, te=%.2f, chi2=%.2f, 1-R2=%.4f\n",
                    iter, A, tau_c, tau_e, chi2, one_minus_r2);
-
-        if (iter > 5 &&
-            (fabs(one_minus_r2 - best_one_minus_r2) < 0.02f * best_one_minus_r2 || one_minus_r2 < 0.07))
-            break;
 
         if (one_minus_r2 < best_one_minus_r2)
         {
@@ -304,6 +318,10 @@ void DischargeFitter::Fit(int max_iterations)
             best_tau_c = tau_c;
             best_tau_e = tau_e;
         }
+
+        if (iter > 5 &&
+            (fabs(one_minus_r2 - best_one_minus_r2) < 0.02f * best_one_minus_r2 || one_minus_r2 < 0.07f))
+            break;
 
         float step_scale = 1.0f;
         if (one_minus_r2 < 0.4f)
@@ -329,8 +347,8 @@ void DischargeFitter::Fit(int max_iterations)
             tau_e = std::clamp(tau_e, fTauEMin, fTauEMax);
         }
 
-        if (A < 0)
-            A = 0;
+        if (A < 0.0f)
+            A = 0.0f;
     }
 
     fAmplitude = best_A;
@@ -347,9 +365,9 @@ void DischargeFitter::Fit(int max_iterations)
     float final_peak = FindPeakValue(fTauC, fTauE);
     for (int i = 0; i < (int)fFitWfm.size(); i++)
     {
-        if (i >= fSignalBegin)
+        if (i >= fSignalBegin && final_peak > 1e-6f)
         {
-            float t = i - fSignalBegin;
+            float t = (float)(i - fSignalBegin);
             float raw_val = DischargeValueRaw(t, 1.0f, fTauC, fTauE);
             fFitWfm[i] = fAmplitude * (raw_val / final_peak);
         }
@@ -361,20 +379,28 @@ void DischargeFitter::Fit(int max_iterations)
 
     // Calculate final statistics
     float ss_res = 0.0f, ss_tot_final = 0.0f, mean_final = 0.0f;
-    int count = 0;
-    for (int i = fSignalBegin; i <= fGateEnd; i++)
+    float final_weights = 0.0f;
+    for (int i = fSignalBegin; i <= end_idx; i++)
     {
-        mean_final += fWfm[i];
-        count++;
+        float w = GetPointWeight(i, fWfm[i], fFitWfm[i]);
+        if (w > 0.0f)
+        {
+            mean_final += w * fWfm[i];
+            final_weights += w;
+        }
     }
-    if (count > 0)
-        mean_final /= count;
+    if (final_weights > 1e-6f)
+        mean_final /= final_weights;
 
-    for (int i = fSignalBegin; i <= fGateEnd; i++)
+    for (int i = fSignalBegin; i <= end_idx; i++)
     {
-        float error = fFitWfm[i] - fWfm[i];
-        ss_res += error * error;
-        ss_tot_final += (fWfm[i] - mean_final) * (fWfm[i] - mean_final);
+        float w = GetPointWeight(i, fWfm[i], fFitWfm[i]);
+        if (w > 0.0f)
+        {
+            float error = GetFitError(i, fWfm[i], fFitWfm[i]);
+            ss_res += w * error * error;
+            ss_tot_final += w * (fWfm[i] - mean_final) * (fWfm[i] - mean_final);
+        }
     }
 
     fChi2 = ss_res / dof;
@@ -399,9 +425,14 @@ float DischargeFitter::GetIntegral(int gate_beg, int gate_end)
     if (t2 <= t1)
         return 0.0f;
 
+    float peak_raw = FindPeakValue(fTauC, fTauE);
+    if (peak_raw <= 1e-6f)
+        return 0.0f;
+
+    float norm_amp = fAmplitude / peak_raw;
     float sum_inv = 1.0f / fTauC + 1.0f / fTauE;
-    float term1 = fAmplitude * fTauE * (exp(-t1 / fTauE) - exp(-t2 / fTauE));
-    float term2 = -fAmplitude / sum_inv * ((1.0f + t2 / fTauC) * exp(-t2 * sum_inv) - (1.0f + t1 / fTauC) * exp(-t1 * sum_inv));
+    float term1 = norm_amp * fTauE * (exp(-t1 / fTauE) - exp(-t2 / fTauE));
+    float term2 = -norm_amp / sum_inv * ((1.0f + t2 / fTauC) * exp(-t2 * sum_inv) - (1.0f + t1 / fTauC) * exp(-t1 * sum_inv));
 
     return term1 + term2;
 }
@@ -418,7 +449,7 @@ float DischargeFitter::GoToLevel(float Level, int &point, int iterator, int iLas
         point += iterator;
     }
     point = -1;
-    return 0;
+    return 0.0f;
 }
 
 float DischargeFitter::LevelBy2Points(float X1, float Y1, float X2, float Y2, float Y0)
@@ -431,17 +462,18 @@ int DischargeFitter::CalcSignalBeginStraight()
     if (fWfm.empty() || fGateBeg >= fGateEnd)
         return fGateBeg;
 
-    auto max_iter = std::max_element(fWfm.begin() + fGateBeg, fWfm.begin() + fGateEnd);
+    int end_idx = std::min(fGateEnd, (int)fWfm.size());
+    auto max_iter = std::max_element(fWfm.begin() + fGateBeg, fWfm.begin() + end_idx);
     float amplitude = *max_iter - fZeroLevel;
-    int timeMax = std::distance(fWfm.begin(), max_iter);
+    int timeMax = (int)std::distance(fWfm.begin(), max_iter);
     if (amplitude <= 0)
         return fGateBeg;
 
     int point = timeMax;
-    float front_time_beg_03 = GoToLevel(fZeroLevel + amplitude * 0.3f, point, -1, fWfm.size());
+    float front_time_beg_03 = GoToLevel(fZeroLevel + amplitude * 0.3f, point, -1, (int)fWfm.size() - 1);
     point = timeMax;
-    float front_time_end = GoToLevel(fZeroLevel + amplitude * 0.6f, point, -1, fWfm.size());
+    float front_time_end = GoToLevel(fZeroLevel + amplitude * 0.6f, point, -1, (int)fWfm.size() - 1);
 
-    int signal_begin = std::ceil((2 * front_time_beg_03 - front_time_end));
+    int signal_begin = (int)std::ceil((2.0f * front_time_beg_03 - front_time_end));
     return std::max(fGateBeg, std::min(signal_begin, timeMax - 2));
 }

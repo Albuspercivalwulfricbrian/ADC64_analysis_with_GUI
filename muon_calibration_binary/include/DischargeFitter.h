@@ -4,12 +4,15 @@
 #include <vector>
 #include <map>
 #include <utility>
+#include <algorithm>
+
 class DischargeFitter
 {
-private:
+protected:
     int fGateBeg;
     int fGateEnd;
     int fSignalBegin;
+    int fStep;
 
     float fTauCMin;
     float fTauCMax;
@@ -39,7 +42,10 @@ private:
 
     float DischargeValueRaw(float t, float A_prefactor, float tau_c, float tau_e);
     float FindPeakValue(float tau_c, float tau_e);
-    void CalculateInitialGuesses();
+
+    virtual void CalculateInitialGuesses();
+    virtual float GetPointWeight(int idx, float y, float model) const { return 1.0f; }
+    virtual float GetFitError(int idx, float y, float model) const { return model - y; }
 
     float DischargeValueDerivativeA(float t, float A, float tau_c, float tau_e);
     float DischargeValueDerivativeTauC(float t, float A, float tau_c, float tau_e);
@@ -50,11 +56,13 @@ private:
 
 public:
     DischargeFitter(int gate_beg, int gate_end);
+    virtual ~DischargeFitter() = default;
 
     void SetWaveform(const std::vector<float> &wfm, float zero_level);
     void SetTauBounds(float tau_c_min, float tau_c_max,
                       float tau_e_min, float tau_e_max);
     void SetSignalBegin(int signal_begin) { fSignalBegin = signal_begin; }
+    void SetStep(int step) { fStep = std::max(1, step); }
 
     // Fixed tau mode methods
     void SetDebugMode(bool debug = false) { fDebugMode = debug; }
@@ -79,4 +87,5 @@ public:
 
     int CalcSignalBeginStraight();
 };
-#endif DISCHARGEFITTER_H
+
+#endif // DISCHARGEFITTER_H
