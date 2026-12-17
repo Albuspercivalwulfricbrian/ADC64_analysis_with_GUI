@@ -130,97 +130,6 @@
             <height>0</height>
            </size>
           </property>
-          <property name="palette">
-           <palette>
-            <active>
-             <colorrole role="Text">
-              <brush brushstyle="SolidPattern">
-               <color alpha="255">
-                <red>0</red>
-                <green>0</green>
-                <blue>0</blue>
-               </color>
-              </brush>
-             </colorrole>
-             <colorrole role="ButtonText">
-              <brush brushstyle="SolidPattern">
-               <color alpha="255">
-                <red>0</red>
-                <green>0</green>
-                <blue>0</blue>
-               </color>
-              </brush>
-             </colorrole>
-             <colorrole role="ToolTipText">
-              <brush brushstyle="SolidPattern">
-               <color alpha="255">
-                <red>0</red>
-                <green>0</green>
-                <blue>0</blue>
-               </color>
-              </brush>
-             </colorrole>
-            </active>
-            <inactive>
-             <colorrole role="Text">
-              <brush brushstyle="SolidPattern">
-               <color alpha="255">
-                <red>0</red>
-                <green>0</green>
-                <blue>0</blue>
-               </color>
-              </brush>
-             </colorrole>
-             <colorrole role="ButtonText">
-              <brush brushstyle="SolidPattern">
-               <color alpha="255">
-                <red>0</red>
-                <green>0</green>
-                <blue>0</blue>
-               </color>
-              </brush>
-             </colorrole>
-             <colorrole role="ToolTipText">
-              <brush brushstyle="SolidPattern">
-               <color alpha="255">
-                <red>0</red>
-                <green>0</green>
-                <blue>0</blue>
-               </color>
-              </brush>
-             </colorrole>
-            </inactive>
-            <disabled>
-             <colorrole role="Text">
-              <brush brushstyle="SolidPattern">
-               <color alpha="255">
-                <red>0</red>
-                <green>0</green>
-                <blue>0</blue>
-               </color>
-              </brush>
-             </colorrole>
-             <colorrole role="ButtonText">
-              <brush brushstyle="SolidPattern">
-               <color alpha="255">
-                <red>0</red>
-                <green>0</green>
-                <blue>0</blue>
-               </color>
-              </brush>
-             </colorrole>
-             <colorrole role="ToolTipText">
-              <brush brushstyle="SolidPattern">
-               <color alpha="255">
-                <red>0</red>
-                <green>0</green>
-                <blue>0</blue>
-               </color>
-              </brush>
-             </colorrole>
-            </disabled>
-           </palette>
-          </property>
           <property name="font">
            <font>
             <pointsize>14</pointsize>
@@ -229,17 +138,8 @@
           <property name="toolTip">
            <string notr="true">Can also press &quot;A&quot; to change value to mouse position on graph (click on graph once beforehand to connect)</string>
           </property>
-          <property name="statusTip">
-           <string notr="true"/>
-          </property>
-          <property name="whatsThis">
-           <string/>
-          </property>
           <property name="text">
            <string>Left Boundary:</string>
-          </property>
-          <property name="scaledContents">
-           <bool>false</bool>
           </property>
          </widget>
         </item>
@@ -249,9 +149,6 @@
            <font>
             <pointsize>14</pointsize>
            </font>
-          </property>
-          <property name="toolTip">
-           <string>Can also press &quot;A&quot; to change value to mouse position on graph (click on graph once beforehand to connect)</string>
           </property>
          </widget>
         </item>
@@ -268,9 +165,6 @@
             <pointsize>14</pointsize>
            </font>
           </property>
-          <property name="toolTip">
-           <string>Can also press &quot;D&quot; to change value to mouse position on graph (click on graph once beforehand to connect)</string>
-          </property>
           <property name="text">
            <string>Right Boundary:</string>
           </property>
@@ -283,9 +177,6 @@
             <pointsize>14</pointsize>
            </font>
           </property>
-          <property name="toolTip">
-           <string>Can also press &quot;D&quot; to change boundary to mouse position on graph (click on graph once beforehand to connect)</string>
-          </property>
          </widget>
         </item>
         <item>
@@ -294,9 +185,6 @@
            <font>
             <pointsize>14</pointsize>
            </font>
-          </property>
-          <property name="toolTip">
-           <string>Also sets analysis options (from Menu Bar)</string>
           </property>
           <property name="text">
            <string>Set for current channel</string>
@@ -310,9 +198,6 @@
             <pointsize>14</pointsize>
            </font>
           </property>
-          <property name="toolTip">
-           <string>Also sets analysis options (from Menu Bar)</string>
-          </property>
           <property name="text">
            <string>Set for all channels</string>
           </property>
@@ -324,9 +209,6 @@
        <layout class="QHBoxLayout" name="BranchNameLayout">
         <property name="spacing">
          <number>4</number>
-        </property>
-        <property name="sizeConstraint">
-         <enum>QLayout::SizeConstraint::SetDefaultConstraint</enum>
         </property>
         <item>
          <widget class="QLineEdit" name="BranchName">
@@ -353,12 +235,6 @@
       </item>
       <item>
        <widget class="QLabel" name="coordinateLabel">
-        <property name="sizePolicy">
-         <sizepolicy hsizetype="Minimum" vsizetype="Minimum">
-          <horstretch>0</horstretch>
-          <verstretch>0</verstretch>
-         </sizepolicy>
-        </property>
         <property name="maximumSize">
          <size>
           <width>60000</width>
@@ -386,9 +262,6 @@
       </item>
       <item>
        <layout class="QHBoxLayout" name="EventLayout">
-        <property name="sizeConstraint">
-         <enum>QLayout::SizeConstraint::SetDefaultConstraint</enum>
-        </property>
         <item>
          <widget class="QLabel" name="EventLabel">
           <property name="maximumSize">
@@ -425,9 +298,6 @@
            <font>
             <pointsize>14</pointsize>
            </font>
-          </property>
-          <property name="minimum">
-           <number>0</number>
           </property>
           <property name="maximum">
            <number>999999999</number>
@@ -555,11 +425,11 @@
      <addaction name="actionSavePng"/>
      <addaction name="actionSaveJpeg"/>
     </widget>
-<addaction name="action_Open"/>
-<addaction name="action_Open_Config"/>
-<addaction name="action_Scan_ADC_Devices"/>
-<addaction name="action_Save_Config_As"/>
-<addaction name="menu_Save_Graph"/>
+    <addaction name="action_Open"/>
+    <addaction name="action_Open_Config"/>
+    <addaction name="action_Scan_ADC_Devices"/>
+    <addaction name="action_Save_Config_As"/>
+    <addaction name="menu_Save_Graph"/>
    </widget>
    <widget class="QMenu" name="menu_Analysis_Options">
     <property name="title">
@@ -591,34 +461,10 @@
    <property name="text">
     <string>&amp;Open Binary</string>
    </property>
-   <property name="iconText">
-    <string>Open Binary</string>
-   </property>
-   <property name="toolTip">
-    <string>Open Binary</string>
-   </property>
-   <property name="font">
-    <font>
-     <pointsize>12</pointsize>
-    </font>
-   </property>
   </action>
   <action name="action_Scan_ADC_Devices">
    <property name="text">
     <string>&amp;Scan ADC Devices</string>
-   </property>
-   <property name="toolTip">
-    <string>Scan the opened binary file and list unique ADC device IDs</string>
-   </property>
-   <property name="font">
-    <font>
-     <pointsize>12</pointsize>
-    </font>
-   </property>
-  </action>
-  <action name="actionUse_Spline">
-   <property name="text">
-    <string>Use Spline</string>
    </property>
   </action>
   <action name="action_Use_Spline">
@@ -631,11 +477,6 @@
    <property name="text">
     <string>&amp;Use Spline</string>
    </property>
-   <property name="font">
-    <font>
-     <pointsize>12</pointsize>
-    </font>
-   </property>
   </action>
   <action name="action_Use_Smart_Boarders">
    <property name="checkable">
@@ -646,22 +487,6 @@
    </property>
    <property name="text">
     <string>Use Smart Boarders</string>
-   </property>
-   <property name="font">
-    <font>
-     <pointsize>12</pointsize>
-    </font>
-   </property>
-  </action>
-  <action name="actionSignal_is_Negative">
-   <property name="checkable">
-    <bool>true</bool>
-   </property>
-   <property name="checked">
-    <bool>true</bool>
-   </property>
-   <property name="text">
-    <string>Signal is Neagtive</string>
    </property>
   </action>
   <action name="action_Signal_is_Negative">
@@ -674,35 +499,17 @@
    <property name="text">
     <string>&amp;Signal is Negative</string>
    </property>
-   <property name="font">
-    <font>
-     <pointsize>12</pointsize>
-    </font>
-   </property>
   </action>
   <action name="action_Open_Config">
    <property name="text">
     <string>&amp;Open Config</string>
    </property>
-   <property name="font">
-    <font>
-     <pointsize>12</pointsize>
-    </font>
+  </action>
+  <action name="action_Save_Config_As">
+   <property name="text">
+    <string>Save Config &amp;As...</string>
    </property>
   </action>
-<action name="action_Save_Config_As">
- <property name="text">
-  <string>Save Config &amp;As...</string>
- </property>
- <property name="toolTip">
-  <string>Save current per-channel settings and ADC map to a named config folder</string>
- </property>
- <property name="font">
-  <font>
-   <pointsize>12</pointsize>
-  </font>
- </property>
-</action>
   <action name="action_Show_Fourier_Transform">
    <property name="checkable">
     <bool>true</bool>
@@ -741,22 +548,8 @@
    <property name="text">
     <string>&amp;Use Fourier Filtering</string>
    </property>
-   <property name="font">
-    <font>
-     <pointsize>12</pointsize>
-    </font>
-   </property>
   </action>
   <action name="action_Show_Histogram">
-   <property name="checkable">
-    <bool>false</bool>
-   </property>
-   <property name="checked">
-    <bool>false</bool>
-   </property>
-   <property name="enabled">
-    <bool>true</bool>
-   </property>
    <property name="text">
     <string>&amp;Show Histogram</string>
    </property>
@@ -786,17 +579,16 @@
    </property>
   </action>
   <action name="action_Restore_Clipped_Events">
-    <property name="checkable">
-      <bool>true</bool>
-    </property>
-    <property name="checked">
-      <bool>true</bool>
-    </property>
-    <property name="text">
-      <string>&amp;Restore Clipped Events</string>
-    </property>
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="checked">
+    <bool>false</bool>
+   </property>
+   <property name="text">
+    <string>&amp;Restore Clipped Events</string>
+   </property>
   </action>
-
  </widget>
  <customwidgets>
   <customwidget>

@@ -10,6 +10,47 @@ SaturatedDischargeFitter::SaturatedDischargeFitter(int gate_beg, int gate_end)
     fStep = 1; // Step = 1 for full resolution on steep leading edge
 }
 
+// bool SaturatedDischargeFitter::DetectSaturation(float noise_tol)
+// {
+//     fIsSaturated = false;
+//     fFirstSat = -1;
+//     fLastSat = -1;
+
+//     if (fWfm.empty() || fGateBeg >= fGateEnd)
+//         return false;
+
+//     int beg = std::max(0, fGateBeg);
+//     int end = std::min((int)fWfm.size() - 1, fGateEnd);
+
+//     float max_val = -std::numeric_limits<float>::max();
+//     for (int i = beg; i <= end; ++i)
+//     {
+//         if (fWfm[i] > max_val)
+//             max_val = fWfm[i];
+//     }
+
+//     int sat_count = 0;
+//     for (int i = beg; i <= end; ++i)
+//     {
+//         if (max_val - fWfm[i] <= noise_tol)
+//         {
+//             if (fFirstSat == -1)
+//                 fFirstSat = i;
+//             fLastSat = i;
+//             sat_count++;
+//         }
+//     }
+
+//     // Continuous plateau of 3 or more samples at maximum indicates ADC saturation
+//     if (sat_count >= 3 && (fLastSat - fFirstSat + 1) == sat_count)
+//     {
+//         fSatLevel = max_val - noise_tol;
+//         fIsSaturated = true;
+//     }
+
+//     return fIsSaturated;
+// }
+
 bool SaturatedDischargeFitter::DetectSaturation(float noise_tol)
 {
     fIsSaturated = false;
@@ -29,21 +70,33 @@ bool SaturatedDischargeFitter::DetectSaturation(float noise_tol)
             max_val = fWfm[i];
     }
 
-    int sat_count = 0;
+    int best_len = 0;
+    int cur_len = 0;
+    int overall_first = -1;
+    int overall_last = -1;
+
     for (int i = beg; i <= end; ++i)
     {
         if (max_val - fWfm[i] <= noise_tol)
         {
-            if (fFirstSat == -1)
-                fFirstSat = i;
-            fLastSat = i;
-            sat_count++;
+            if (overall_first == -1)
+                overall_first = i; // Самая первая точка зашкала в окне
+            overall_last = i;      // Самая последняя точка зашкала в окне
+
+            cur_len++;
+            if (cur_len > best_len)
+                best_len = cur_len;
+        }
+        else
+        {
+            cur_len = 0;
         }
     }
 
-    // Continuous plateau of 3 or more samples at maximum indicates ADC saturation
-    if (sat_count >= 3 && (fLastSat - fFirstSat + 1) == sat_count)
+    if (best_len >= 5)
     {
+        fFirstSat = overall_first;
+        fLastSat = overall_last;
         fSatLevel = max_val - noise_tol;
         fIsSaturated = true;
     }
@@ -122,4 +175,23 @@ float SaturatedDischargeFitter::GetHybridIntegral(int gate_beg, int gate_end) co
     }
 
     return integral;
+}
+
+float SaturatedDischargeFitter::GetClippedCapIntegral(int gate_beg, int gate_end) const
+{
+    if (!fIsSaturated)
+        return 0.0f;
+
+    float cap_integral = 0.0f;
+    int beg = std::max({0, gate_beg, fFirstSat});
+    int end = std::min({(int)fWfm.size() - 1, gate_end, fLastSat});
+
+    for (int i = beg; i <= end; ++i)
+    {
+        float diff = fFitWfm[i] - fWfm[i];
+        if (diff > 0.0f)
+            cap_integral += diff;
+    }
+
+    return cap_integral;
 }

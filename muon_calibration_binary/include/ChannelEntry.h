@@ -110,15 +110,13 @@ private:
     float zl = 0;
     IntegralInfo II;
     int64_t amp = 0;
-    float charge = 0.0;
+    float sat_charge_addition = 0.0f;
     int32_t peak_position = 0;
     int32_t fGATE_BEG = 1000000;
     int32_t fGATE_END = -1000000;
     float cutoff_level = 0.05;
-    bool isSaturated = 0;
 
 public:
-    bool IsSaturated() { return isSaturated; }
     void GetWfSize();
     void Initialize();
     void SplineWf();
@@ -127,7 +125,8 @@ public:
     float GoToLevel(float Level);
     float LevelBy2Points(float X1, float Y1, float X2, float Y2, float Y0);
     PronyFitResult PerformPronyFit();
-    FitParameters CalculateDischargeFit();
+    // было: FitParameters CalculateDischargeFit();
+    FitParameters CalculateDischargeFit(bool useFitPeaks, bool restoreClipped);
     FitParameters CalculatePronyFit();
     FitParameters CalculatePronyFitWithOverrideHarmonics();
     PronyFitResult PerformPronyFitWithOverrideHarmonics();
@@ -149,6 +148,7 @@ public:
     float Get_time_gauss();
     uint64_t Get_Amplitude();
     IntegralInfo GetIntegralInfo();
+    float GetSatChargeAddition();
     void InvertSignal();
 };
 

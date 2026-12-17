@@ -130,8 +130,12 @@ void Worker::ReadEvent(int64_t i, int16_t extChannel)
           {
             auto ind = offset + s;
             wave = (((uiBuffer[ind] & 0xFFFF0000) >> 16) * polarity + iSignalOffset);
+            // if (wave < 28000)
+            //   wave = 28000;
             event_waveform.wf.push_back(wave);
             wave = ((uiBuffer[ind] & 0xFFFF) * polarity + iSignalOffset);
+            // if (wave < 28000)
+            //   wave = 28000;
             event_waveform.wf.push_back(wave);
           }
         }

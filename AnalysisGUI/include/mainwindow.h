@@ -67,6 +67,14 @@ private:
     QSpinBox *FrequencySpinBox;
     QSpinBox *ThreadsSpinBox;
     std::map<int, ConfigManager *> channels;
+
+    // Безопасный доступ к каналу: не создаёт запись в map, возвращает nullptr если канала нет
+    ConfigManager *channel(int id) const
+    {
+        auto it = channels.find(id);
+        return (it != channels.end()) ? it->second : nullptr;
+    }
+
     QCPItemLine *lineLeft;
     QCPItemLine *lineRight;
     QCPItemLine *lineSmartScopeLeft;  // Smart scope left line
@@ -90,6 +98,7 @@ private:
     QAction *action_Event_Filter;
     QAction *action_Show_Prony_Fit;
     QAction *action_Fit_Peaks;
+    QAction *action_Restore_Clipped_Events;
 
     void setupGraph();
     void UpdateGraph();

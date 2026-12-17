@@ -2,17 +2,15 @@
 #include "FourierFilter.h"
 std::vector<float> multiplyVectorElements(const std::vector<float> &inputVector, float multiplier)
 {
-  std::vector<float> resultVector = inputVector; // Create a copy of the input vector
-  // Multiply each element by the multiplier
+  std::vector<float> resultVector = inputVector;
   for (float &element : resultVector)
   {
     element *= multiplier;
   }
-  return resultVector; // Return the modified vector
+  return resultVector;
 }
 void DataFileReader::DisplayTimeToCalculate(int32_t EvNum, int32_t total_entries, time_t start_time)
 {
-  // std::cout<< u8"\033[2J\033[1;1H";
   std::cout << (float)EvNum / (float)total_entries * 100 << "%" << std::endl;
   time_t time_left = (time(NULL) - start_time) * (float)(total_entries - EvNum) / (float)(EvNum);
   std::cout << "time left: ";
@@ -68,13 +66,13 @@ uint32_t DataFileReader::ConsequentialEventsReading(Progress *progress)
 
       if (TotalHeader.syncword != SYNC_WORD)
         return -1;
-      const uint32_t BS = (TotalHeader.EvHeader.length / 4) - 1; // size of event block excluding event header
+      const uint32_t BS = (TotalHeader.EvHeader.length / 4) - 1;
       uint32_t uiBuffer[BS];
       for (int p = 0; p < BS; p++)
         uiBuffer[p] = 0;
       fread(&uiBuffer, sizeof(uiBuffer), 1, fd);
-      uint32_t offset = 0; // in elements of event buffer
-      int32_t end = BS;    // remain number of elements (32-bit words)
+      uint32_t offset = 0;
+      int32_t end = BS;
       if (uiTotalEvents % 10000 == 0)
         DisplayTimeToCalculate(ftell(fd) / 1024, sSizeOfFile / 1024, start_time);
       while (end > 0)
@@ -87,13 +85,12 @@ uint32_t DataFileReader::ConsequentialEventsReading(Progress *progress)
 
         while (end > 0)
         {
-          //   cout << "OS: " <<offset << endl;
           TotalHeader.ChHeader.ch = (uiBuffer[offset] & 0xFF000000) >> 24;
           TotalHeader.ChHeader.length = (uiBuffer[offset] & 0x00FFFFFC) >> 2;
           TotalHeader.ChHeader.type = (uiBuffer[offset] & 0x3);
           if (TotalHeader.ChHeader.length > 2048 && end > 3)
             break;
-          offset++; // skip mstream header
+          offset++;
           switch (TotalHeader.ChHeader.type)
           {
           case 0:
@@ -108,7 +105,6 @@ uint32_t DataFileReader::ConsequentialEventsReading(Progress *progress)
             offset++;
             break;
           case 1:
-            // CHANGED: skip waveform payload of ADCs not in adcmap
             if (adcmap.find(TotalHeader.DeviceHeader.sn) == adcmap.end())
             {
               offset += TotalHeader.ChHeader.length;
@@ -120,10 +116,9 @@ uint32_t DataFileReader::ConsequentialEventsReading(Progress *progress)
             uint16_t ch = TotalHeader.ChHeader.ch;
             if (auto adcinstance = adcmap.find(TotalHeader.DeviceHeader.sn); adcinstance != adcmap.end())
               ch += 64 * adcinstance->second;
-            // if (TotalHeader.DeviceHeader.sn == 101830393) ch+=64;
             event_waveform.wf.clear();
             event_waveform.ADCID = TotalHeader.DeviceHeader.sn;
-            const uint16_t SN = (TotalHeader.ChHeader.length - 2) * 2; // Number of samples
+            const uint16_t SN = (TotalHeader.ChHeader.length - 2) * 2;
             TotalHeader.SubHeader.wf_tslo = uiBuffer[offset];
             offset++;
 
@@ -136,16 +131,21 @@ uint32_t DataFileReader::ConsequentialEventsReading(Progress *progress)
 
             for (int s = 0; s < (SN / 2); s++)
             {
-              auto ind = offset + s; // dirrect cycle
+              auto ind = offset + s;
               wave = (((uiBuffer[ind] & 0xFFFF0000) >> 16) * polarity + iSignalOffset);
+              // if (wave < 28000)
+              //   wave = 28000;
               event_waveform.wf.push_back(wave);
               wave = ((uiBuffer[ind] & 0xFFFF) * polarity + iSignalOffset);
+              // if (wave < 28000)
+              //   wave = 28000;
+
               event_waveform.wf.push_back(wave);
             }
 
             progress->percentage = (float)(ftell(fd)) / sSizeOfFile;
             event_waveform.wf_size = event_waveform.wf.size();
-            ////////////////
+
             if (!config_manager[ch]->SignalNegative)
               event_waveform.InvertSignal();
             if (config_manager[ch])
@@ -207,12 +207,19 @@ uint32_t DataFileReader::ConsequentialEventsReading(Progress *progress)
               chInfo[ch]->charge = event_waveform.Get_Charge();
               chInfo[ch]->II = event_waveform.GetIntegralInfo();
 
-              // ADD THIS: Calculate discharge fit parameters
-              if (config_manager[ch] && config_manager[ch]->UseFitPeaks == 1)
-                chInfo[ch]->FP = event_waveform.CalculateDischargeFit();
-              chInfo[ch]->amp = event_waveform.Get_Amplitude();
+              if (config_manager[ch] && (config_manager[ch]->UseFitPeaks || config_manager[ch]->RestoreClippedEvents))
+              {
+                chInfo[ch]->FP = event_waveform.CalculateDischargeFit(
+                    config_manager[ch]->UseFitPeaks,
+                    config_manager[ch]->RestoreClippedEvents);
 
-              // chInfo[ch]->FP = event_waveform.CalculatePronyFitWithOverrideHarmonics();
+                // Зашкал восстановлен: restoreClipped включён и фит дал интеграл
+                if (config_manager[ch]->RestoreClippedEvents && chInfo[ch]->FP.fit_charge != 0.0f)
+                {
+                  chInfo[ch]->amp = event_waveform.Get_Amplitude();
+                  chInfo[ch]->charge += event_waveform.GetSatChargeAddition();
+                }
+              }
             }
 
             // For Multiple mode:
@@ -238,15 +245,19 @@ uint32_t DataFileReader::ConsequentialEventsReading(Progress *progress)
                 peakInfo.charge = event_waveform.Get_Charge();
                 peakInfo.II = event_waveform.GetIntegralInfo();
 
-                // ADD THIS: Calculate discharge fit parameters for each peak
-                if (config_manager[ch] && config_manager[ch]->UseFitPeaks == 1)
-                  peakInfo.FP = event_waveform.CalculateDischargeFit();
-                if (event_waveform.IsSaturated() == true)
+                if (config_manager[ch] && (config_manager[ch]->UseFitPeaks || config_manager[ch]->RestoreClippedEvents))
                 {
-                  peakInfo.amp = peakInfo.FP.fit_amplitude;
-                  peakInfo.charge = peakInfo.FP.fit_charge;
+                  peakInfo.FP = event_waveform.CalculateDischargeFit(
+                      config_manager[ch]->UseFitPeaks,
+                      config_manager[ch]->RestoreClippedEvents);
+
+                  if (config_manager[ch]->RestoreClippedEvents && peakInfo.FP.fit_charge != 0.0f)
+                  {
+                    peakInfo.amp = event_waveform.Get_Amplitude();
+                    peakInfo.charge += event_waveform.GetSatChargeAddition();
+                  }
                 }
-                // peakInfo.FP = event_waveform.CalculatePronyFitWithOverrideHarmonics();
+
                 if (peakInfo.amp < 500 && count > 0)
                   break;
 
@@ -267,8 +278,6 @@ uint32_t DataFileReader::ConsequentialEventsReading(Progress *progress)
           break;
       }
       RootDataTree->Fill();
-
-      // if (uiTotalEvents>1000000)   return uiTotalEvents;
     }
   }
   SaveRootFile();
@@ -301,7 +310,6 @@ void DataFileReader::setName(const char *a, const char *b)
 void DataFileReader::setName(const char *a, std::map<int, ConfigManager *> ext_config)
 {
   snprintf(fileName, sizeof(fileName), "%s", a);
-
   config_manager = ext_config;
 }
 
@@ -324,25 +332,19 @@ void DataFileReader::CreateRootFile()
   RootDataFile = new TFile((dirName + "/calibrated_files/" + Name + ".root").c_str(), "RECREATE");
   RootDataFile->cd();
   RootDataTree = new TTree("adc64_data", "adc64_data");
-
-  // RootDataTree->SetAutoFlush(-1000000);
   RootDataTree->SetAutoFlush(100000);
 
   for (int ch = 0; ch < total_channels; ch++)
   {
-
     if (WriteMode == "Single")
     {
-
       chInfo.push_back(new short_energy_ChannelEntry());
-      // chInfo[ch]->Initialize();
       if (config_manager[ch])
         RootDataTree->Branch((TString)(config_manager[ch]->name), chInfo[ch]);
     }
     if (WriteMode == "Multiple")
     {
       chInfo_peaks.push_back(new PeaksInfo());
-      // chInfo_peaks[ch]->Initialize();
       if (config_manager[ch])
         RootDataTree->Branch((TString)(config_manager[ch]->name), chInfo_peaks[ch]);
     }
@@ -355,7 +357,6 @@ void DataFileReader::SaveRootFile()
 {
   if (RootDataFile != nullptr)
   {
-    // if (RootDataTree!=nullptr) {RootDataFile->cd(); RootDataTree->Write();}
     RootDataFile->Write(0, TObject::kOverwrite);
     RootDataFile->Close();
   }

@@ -437,6 +437,40 @@ float DischargeFitter::GetIntegral(int gate_beg, int gate_end)
     return term1 + term2;
 }
 
+float DischargeFitter::GetExactAmplitude()
+{
+    if (fTauC <= 0.0f || fTauE <= 0.0f)
+        return fAmplitude;
+
+    float g_norm = FindPeakValue(fTauC, fTauE);
+    if (g_norm <= 1e-6f)
+        return fAmplitude;
+
+    // 1. Находим точное время максимума t_max (метод Ньютона для производной g'(t) = 0)
+    float t = 2.0f * fTauC;
+    if (std::abs(fTauC - fTauE) >= 1e-4f)
+    {
+        for (int iter = 0; iter < 8; ++iter)
+        {
+            float exp_c = std::exp(-t / fTauC);
+            float exp_e = std::exp(-t / fTauE);
+            float gp = (t / (fTauC * fTauC)) * exp_c - (1.0f / fTauE) * exp_e;
+            float gpp = ((1.0f - t / fTauC) / (fTauC * fTauC)) * exp_c + (1.0f / (fTauE * fTauE)) * exp_e;
+            if (std::abs(gpp) < 1e-12f)
+                break;
+            t -= gp / gpp;
+            if (t < 0.0f)
+                t = 0.1f;
+        }
+    }
+
+    // 2. Вычисляем значение ненормированной функции в точке точного максимума t_max
+    float g_exact_peak = (1.0f - (1.0f + t / fTauC) * std::exp(-t / fTauC)) * std::exp(-t / fTauE);
+
+    // 3. Пересчитываем истинную амплитуду кривой
+    return fAmplitude * (g_exact_peak / g_norm);
+}
+
 float DischargeFitter::GoToLevel(float Level, int &point, int iterator, int iLastPoint)
 {
     while ((point > 0) && (point < iLastPoint))

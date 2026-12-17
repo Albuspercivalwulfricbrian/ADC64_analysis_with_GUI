@@ -10,16 +10,15 @@
 class ConfigManager
 {
 public:
-    // Update constructor to include UseFitPeaks
     ConfigManager(int id, const std::string &name, double leftBoundary, double rightBoundary,
                   bool UseSpline, bool UseSmartScope, bool SignalNegative,
-                  bool UseFourierFiltering, double FrequencyCutoff, bool UseFitPeaks)
+                  bool UseFourierFiltering, double FrequencyCutoff, bool UseFitPeaks,
+                  bool RestoreClippedEvents = false)
         : id(id), name(name), leftBoundary(leftBoundary), rightBoundary(rightBoundary),
           UseSpline(UseSpline), UseSmartScope(UseSmartScope), SignalNegative(SignalNegative),
           UseFourierFiltering(UseFourierFiltering), FrequencyCutoff(FrequencyCutoff),
-          UseFitPeaks(UseFitPeaks) {}
+          UseFitPeaks(UseFitPeaks), RestoreClippedEvents(RestoreClippedEvents) {}
 
-    // Метод для сохранения данных в JSON файл
     static void saveToJson(const std::string &filename, const std::map<int, ConfigManager *> &channels)
     {
         nlohmann::json j;
@@ -35,8 +34,8 @@ public:
                 {"Signal_is_Negative", channel.second->SignalNegative},
                 {"Use_Fourier_Filtering", channel.second->UseFourierFiltering},
                 {"Fourier_Filtering_Cutoff", channel.second->FrequencyCutoff},
-                {"Use_Fit_Peaks", channel.second->UseFitPeaks} // Add this line
-            };
+                {"Use_Fit_Peaks", channel.second->UseFitPeaks},
+                {"Restore_Clipped_Events", channel.second->RestoreClippedEvents}};
         }
 
         std::ofstream file(filename);
@@ -51,7 +50,6 @@ public:
         }
     }
 
-    // Метод для загрузки данных из JSON файла
     static std::map<int, ConfigManager *> loadFromJson(const std::string &filename)
     {
         nlohmann::json j;
@@ -67,11 +65,16 @@ public:
                 int id = std::stoi(item.key());
                 const auto &channelInfo = item.value();
 
-                // Load UseFitPeaks with default false if not present (for backward compatibility)
                 bool useFitPeaks = false;
                 if (channelInfo.contains("Use_Fit_Peaks"))
                 {
                     useFitPeaks = channelInfo["Use_Fit_Peaks"].get<bool>();
+                }
+
+                bool restoreClipped = false;
+                if (channelInfo.contains("Restore_Clipped_Events"))
+                {
+                    restoreClipped = channelInfo["Restore_Clipped_Events"].get<bool>();
                 }
 
                 channels[id] = new ConfigManager(id,
@@ -83,7 +86,8 @@ public:
                                                  channelInfo["Signal_is_Negative"].get<bool>(),
                                                  channelInfo["Use_Fourier_Filtering"].get<bool>(),
                                                  channelInfo["Fourier_Filtering_Cutoff"].get<double>(),
-                                                 useFitPeaks);
+                                                 useFitPeaks,
+                                                 restoreClipped);
             }
             return channels;
         }
@@ -93,6 +97,7 @@ public:
             throw std::runtime_error("Ошибка при загрузке данных");
         }
     }
+
     static bool loadMapSelective(const std::string &filename,
                                  std::map<int, ConfigManager *> &channels)
     {
@@ -147,6 +152,12 @@ public:
                 c->SignalNegative = v["Signal_is_Negative"].get<bool>();
                 c->UseFourierFiltering = v["Use_Fourier_Filtering"].get<bool>();
                 c->UseFitPeaks = v["Use_Fit_Peaks"].get<bool>();
+                c->RestoreClippedEvents = v.contains("Restore_Clipped_Events")
+                                              ? v["Restore_Clipped_Events"].get<bool>()
+                                              : false;
+                c->FrequencyCutoff = v.contains("Fourier_Filtering_Cutoff")
+                                         ? v["Fourier_Filtering_Cutoff"].get<double>()
+                                         : 0.0;
             }
             catch (const std::exception &e)
             {
@@ -159,7 +170,7 @@ public:
     }
 
 public:
-    int id; // Идентификатор канала
+    int id;
     std::string name;
     double leftBoundary;
     double rightBoundary;
@@ -168,7 +179,8 @@ public:
     bool SignalNegative;
     bool UseFourierFiltering;
     double FrequencyCutoff;
-    bool UseFitPeaks; // Add this member
+    bool UseFitPeaks;
+    bool RestoreClippedEvents;
 };
 
-#endif CONFIGMANAGER
+#endif // CONFIGMANAGER

@@ -78,6 +78,7 @@ public:
     float GetIntegral(int gate_beg, int gate_end);
 
     float GetAmplitude() const { return fAmplitude; }
+    float GetExactAmplitude();
     float GetTauC() const { return fTauC; }
     float GetTauE() const { return fTauE; }
     float GetChiSquare() const { return fChi2; }
