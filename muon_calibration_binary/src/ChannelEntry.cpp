@@ -712,6 +712,6 @@ uint64_t ChannelEntry::Get_Amplitude()
 
 void ChannelEntry::InvertSignal()
 {
-    for (int i = 0; i < wf_size; i++)
+    for (int i = 0; i < wf.size(); i++)
         wf[i] = -wf[i];
 }

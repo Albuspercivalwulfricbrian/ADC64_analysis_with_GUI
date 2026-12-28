@@ -1373,6 +1373,8 @@ bool MainWindow::currentEventPassesFilters()
     filterWaveform.wf = DFR.event_waveform.wf;
     PeaksInfo peaksInfo;
 
+    if (c && !c->SignalNegative)
+        filterWaveform.InvertSignal();
     if (c)
         filterWaveform.Set_Zero_Level_Area(c->leftBoundary);
     else
@@ -1430,6 +1432,7 @@ bool MainWindow::currentEventPassesFilters()
 
     qDebug() << "Multiple peaks aggregate - amp:" << totalAmp
              << "charge:" << totalCharge << "time:" << totalTime;
+
     return m_eventFilterWidget->eventPassesFilters(totalAmp, totalCharge, totalTime, bl, bl_rms);
 }
 
