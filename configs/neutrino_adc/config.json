@@ -1,16 +1,16 @@
 {
     "channels": {
         "0": {
-            "Fourier_Filtering_Cutoff": 30.0,
+            "Fourier_Filtering_Cutoff": 0.0,
             "Restore_Clipped_Events": false,
             "Signal_is_Negative": true,
             "Use_Fit_Peaks": true,
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_1",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "1": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -20,9 +20,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_2",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "10": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -32,9 +32,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_11",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "11": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -44,9 +44,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_12",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "12": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -56,9 +56,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_13",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "13": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -68,9 +68,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_14",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "14": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -80,9 +80,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_15",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "15": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -92,9 +92,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_16",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "16": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -104,9 +104,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_17",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "17": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -116,9 +116,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_18",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "18": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -128,9 +128,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_19",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "19": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -140,9 +140,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_20",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "2": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -152,9 +152,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_3",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "20": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -164,9 +164,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_21",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "21": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -176,9 +176,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_22",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "22": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -188,9 +188,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_23",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "23": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -200,9 +200,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_24",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "24": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -212,9 +212,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_25",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "25": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -224,9 +224,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_26",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "26": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -236,9 +236,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_27",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "27": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -248,9 +248,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_28",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "28": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -260,9 +260,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_29",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "29": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -272,9 +272,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_30",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "3": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -284,9 +284,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_4",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "30": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -296,9 +296,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_31",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "31": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -308,9 +308,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_32",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "32": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -320,9 +320,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_33",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "33": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -332,9 +332,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_34",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "34": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -344,9 +344,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_35",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "35": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -356,9 +356,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_36",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "36": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -368,9 +368,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_37",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "37": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -380,9 +380,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_38",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "38": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -392,9 +392,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_39",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "39": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -404,9 +404,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_40",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "4": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -416,9 +416,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_5",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "40": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -428,9 +428,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_41",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "41": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -440,9 +440,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_42",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "42": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -452,9 +452,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_43",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "43": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -464,9 +464,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_44",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "44": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -476,9 +476,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_45",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "45": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -488,9 +488,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_46",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "46": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -500,9 +500,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_47",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "47": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -512,9 +512,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_48",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "48": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -524,9 +524,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_49",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "49": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -536,9 +536,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_50",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "5": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -548,9 +548,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_6",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "50": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -560,9 +560,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_51",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "51": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -572,9 +572,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_52",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "52": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -584,9 +584,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_53",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "53": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -596,9 +596,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_54",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "54": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -608,9 +608,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_55",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "55": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -620,9 +620,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_56",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "56": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -632,9 +632,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_57",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "57": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -644,9 +644,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_58",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "58": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -656,9 +656,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_59",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "59": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -668,9 +668,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_60",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "6": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -680,9 +680,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_7",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "60": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -692,9 +692,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_61",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "61": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -704,9 +704,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_62",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "62": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -716,9 +716,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_63",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "63": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -728,9 +728,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_64",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "7": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -740,9 +740,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_8",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "8": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -752,9 +752,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_9",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         },
         "9": {
             "Fourier_Filtering_Cutoff": 0.0,
@@ -764,9 +764,9 @@
             "Use_Fourier_Filtering": false,
             "Use_Smart_Area": true,
             "Use_Spline": true,
-            "left_boundary": 79.0,
+            "left_boundary": 61.0,
             "name": "channel_10",
-            "right_boundary": 812.0
+            "right_boundary": 607.0
         }
     }
 }

@@ -257,21 +257,29 @@ void MainWindow::UpdateGraph()
 
         if (action_Show_Fourier_Transform->isChecked())
         {
-            int32_t gate = 0;
-            if (xLeftBoundary > 0 && xLeftBoundary < DFR.event_waveform.wf.size())
-                gate = xLeftBoundary;
-            else
-                gate = 20;
+            int32_t gateVal = 20;
+            if (xLeftBoundary > 0 && xLeftBoundary < (int)DFR.event_waveform.wf.size())
+                gateVal = xLeftBoundary;
+            const int32_t gate = gateVal;
+
             DFR.event_waveform.Set_Zero_Level_Area(gate);
             FourierFilter FF(DFR.event_waveform.wf, DFR.event_waveform.Get_Zero_Level(), gate);
             FF.forwardTransform();
+
             vector<double> y0 = FF.getFourierTransformedSignal();
             QVector<double> y(y0.begin(), y0.end());
-            customPlot->yAxis->setScaleType(QCPAxis::stLogarithmic);
+
             customPlot->graph(0)->setData(x, y);
             customPlot->graph(1)->data()->clear();
-            customPlot->yAxis->rescale();
+
+            if (customPlot->yAxis->scaleType() != QCPAxis::stLogarithmic)
+            {
+                customPlot->yAxis->setRange(1e-12, 1e6); // avoid log transition from negative range
+                customPlot->yAxis->setScaleType(QCPAxis::stLogarithmic);
+            }
+
             customPlot->xAxis->rescale();
+            customPlot->yAxis->rescale();
             customPlot->replot();
         }
         else
