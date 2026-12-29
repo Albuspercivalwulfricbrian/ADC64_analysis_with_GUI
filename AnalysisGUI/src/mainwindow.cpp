@@ -199,6 +199,14 @@ MainWindow::MainWindow(QWidget *parent)
                                      "Failed to load config.json — using defaults.");
             applyChannelSettingsToUI(currChannel);
         }
+
+        std::string mapFile = (m_startupConfigDir + "/adcmap.json").toStdString();
+        if (QFileInfo::exists(QString::fromStdString(mapFile)))
+        {
+            auto loaded = AdcMapConfig::load(mapFile);
+            if (!loaded.empty())
+                DataFormat::adcmap = loaded;
+        }
     }
 }
 

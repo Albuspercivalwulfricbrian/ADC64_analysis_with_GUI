@@ -9,7 +9,6 @@ class Worker : public QObject, public DataFormat
   Q_OBJECT
 private:
   int64_t maxEventLimit = -1;
-  double scanProgress = 0.0;
 
 public:
   vector<size_t> eventPositions;
@@ -20,11 +19,6 @@ public:
   bool FileIndexation(int64_t maxEvents = -1);
   double getIndexationProgress();
   void ReadEvent(int64_t i, int16_t extChannel);
-
-  bool ScanAdcIds(std::vector<uint32_t> &out);
-  void setAdcMapFromIds(const std::vector<uint32_t> &ids);
-
-  double getScanProgress() const { return scanProgress; }
 
   void setMaxEventLimit(int64_t limit) { maxEventLimit = limit; }
   int64_t getMaxEventLimit() const { return maxEventLimit; }

@@ -27,10 +27,9 @@ private:
   string WriteMode = "Single";
 
 public:
-
   DataFileReader()
   {
-    FileIsSet = 0;
+    FileIsSet = 0; // inherited from DataFormat
     ROOT::EnableThreadSafety();
   }
   ~DataFileReader()
@@ -38,9 +37,6 @@ public:
     // SaveRootFile();
     delete fd;
   };
-
-  ChannelEntry event_waveform;
-  bool FileIsSet;
 
   void SetStopAnalysis(bool);
   void SetWriteMode(string);

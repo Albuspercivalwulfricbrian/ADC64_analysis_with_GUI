@@ -26,14 +26,15 @@ protected:
   size_t sSizeOfFile = 0;
   size_t currPos = 0;
 
-  // static const int32_t total_channels = 5*64;//= 128;
-
 public:
   static std::map<uint32_t, int16_t> adcmap;
-  static const int32_t total_channels; // = 5 * 64;
+  static int32_t totalChannels() { return (int32_t)adcmap.size() * 64; }
 
   ChannelEntry event_waveform;
   bool FileIsSet;
+
+  // --- ADC scan state (moved from Worker) ---
+  double scanProgress = 0.0;
 
   DataFormat()
   {
@@ -43,5 +44,10 @@ public:
   uint32_t GetTotalEvents() { return uiTotalEvents; }
   uint32_t GetCurrentPosition() { return ftello(fd); }
   virtual void setName(const char *a);
+
+  // --- ADC scan (moved from Worker) ---
+  double getScanProgress() const { return scanProgress; }
+  bool ScanAdcIds(std::vector<uint32_t> &out);
+  void setAdcMapFromIds(const std::vector<uint32_t> &ids);
 };
 #endif DATA_FORMAT

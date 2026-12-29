@@ -1,5 +1,6 @@
 #include "DataFileReader.h"
 #include "FourierFilter.h"
+
 std::vector<float> multiplyVectorElements(const std::vector<float> &inputVector, float multiplier)
 {
   std::vector<float> resultVector = inputVector;
@@ -9,6 +10,7 @@ std::vector<float> multiplyVectorElements(const std::vector<float> &inputVector,
   }
   return resultVector;
 }
+
 void DataFileReader::DisplayTimeToCalculate(int32_t EvNum, int32_t total_entries, time_t start_time)
 {
   std::cout << (float)EvNum / (float)total_entries * 100 << "%" << std::endl;
@@ -28,6 +30,7 @@ void DataFileReader::DisplayTimeToCalculate(int32_t EvNum, int32_t total_entries
     cout << (time_left % 3600) / 60 << "m ";
   cout << (time_left % 3600) % 60 << "s " << std::endl;
 }
+
 void DataFileReader::SetStopAnalysis(bool option = true)
 {
   StopAnalysis = option;
@@ -50,10 +53,10 @@ uint32_t DataFileReader::ConsequentialEventsReading(Progress *progress)
     if ((TotalHeader.syncword) == SYNC_WORD || (TotalHeader.syncword) == SYNC_WORD_ADC64)
     {
       if (WriteMode == "Multiple")
-        for (int ch = 0; ch < total_channels; ch++)
+        for (int ch = 0; ch < totalChannels(); ch++)
           chInfo_peaks[ch]->Initialize();
       else if (WriteMode == "Single")
-        for (int ch = 0; ch < total_channels; ch++)
+        for (int ch = 0; ch < totalChannels(); ch++)
           chInfo[ch]->Initialize();
 
       uiTotalEvents++;
@@ -334,7 +337,7 @@ void DataFileReader::CreateRootFile()
   RootDataTree = new TTree("adc64_data", "adc64_data");
   RootDataTree->SetAutoFlush(100000);
 
-  for (int ch = 0; ch < total_channels; ch++)
+  for (int ch = 0; ch < totalChannels(); ch++)
   {
     if (WriteMode == "Single")
     {
